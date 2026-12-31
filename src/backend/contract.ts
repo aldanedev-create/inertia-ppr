@@ -1,64 +1,42 @@
-import type { PprCacheVariation } from '../core';
-import type { PprBackendCapabilities } from './capabilities';
+/**
+ * @experimental Proposed contract — validated against Inertia Laravel v3
+ * via the Gateway container binding (see docs/research/ssr-integration-findings.md).
+ */
 
 /**
- * @experimental Proposed contract.
- * Identity of an Inertia page response. Component + url are required
- * because the cache variation cannot be safe without them.
+ * The shape of an Inertia page object as the gateway receives it.
+ * Mirrors the Laravel Response.php:209-222 array.
  */
 export interface PprPageIdentity {
+  /** Component name, e.g. "Dashboard" */
   component: string;
+  /** Request URL, e.g. "/dashboard?who=Ada" */
   url: string;
+  /** Asset version — md5 of build manifest */
   version?: string;
+  /** Resolved page props (deferred props excluded — those are in `deferredProps`) */
+  props?: Record<string, unknown>;
+  /** Deferred prop group declarations, e.g. { default: ["user", "statistics"] } */
+  deferredProps?: Record<string, string[]>;
 }
 
 /**
  * @experimental Proposed contract.
- * Matches Inertia's own response shape: `{ [group]: string[] }`.
+ * Capabilities a backend must confirm before its bridge can be considered
+ * compatible. These are design requirements — not inferred from package
+ * presence.
  */
-export type PprDeferredProps = Record<string, string[]>;
-
-/**
- * @experimental Proposed contract.
- * A backend integration implements this to let inertia-ppr coordinate
- * shell caching safely. Every method has a bypass-default — returning
- * `null`, `false`, or an incomplete variation tells the caller to
- * skip caching and let Inertia render normally.
- */
-export interface PprBackendIntegration {
-  readonly name: string;
-  readonly capabilities: PprBackendCapabilities;
-
-  /**
-   * Recognise an Inertia page response and return its identity.
-   * Return `null` if this is not an Inertia page response.
-   */
-  identifyPage(response: unknown): PprPageIdentity | null;
-
-  /**
-   * Return the deferred prop groups declared on an Inertia page response.
-   */
-  identifyDeferredProps(response: unknown): PprDeferredProps;
-
-  /**
-   * Decide whether the shell for this page can be cached.
-   * `false` (or an error) → bypass caching. Default must be to bypass.
-   */
-  isShellEligible(input: {
-    page: PprPageIdentity;
-    props: Record<string, unknown>;
-  }): boolean;
-
-  /**
-   * Return cache variation for this request. If any required dimension
-   * cannot be determined, leave that field undefined — the caller
-   * verifies via `hasCompleteVariation` and bypasses when incomplete.
-   *
-   * `authScope` (when present) must be a safe derived identifier,
-   * never a raw session id, access token, or secret.
-   */
-  cacheVariation(input: {
-    request: unknown;
-    page: PprPageIdentity;
-  }): PprCacheVariation;
+export interface PprBackendCapabilities {
+  /** Backend supports Inertia deferred props */
+  deferredProps: boolean;
+  /** Backend supports Inertia partial reloads */
+  partialReloads: boolean;
+  /** Backend exposes a hook before SSR (e.g. Gateway container binding) */
+  ssrInsertionPoint: boolean;
+  /** Backend exposes response headers control */
+  responseHeaders: boolean;
+  /** Backend exposes cookies control */
+  responseCookies: boolean;
+  /** Backend can trigger cache invalidation (e.g. from a controller) */
+  invalidationHooks: boolean;
 }

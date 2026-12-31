@@ -1,62 +1,50 @@
-import type { PprCacheVariation } from '../core';
+/**
+ * @experimental Proposed contract — validated against Inertia Laravel v3
+ * (2026-12-31 experiment, see docs/research/ssr-integration-findings.md).
+ * Other backends (Django, Rails, Node) must be verified independently.
+ */
 
 /**
- * @experimental Proposed contract.
- * Output of an Inertia SSR render — head array plus body string —
- * matching the documented Inertia SSR response shape.
+ * Output of an Inertia SSR render. Matches the real Inertia v3 shape:
+ * `head` is a string (e.g. "<title data-inertia=\"\">Dashboard</title>"),
+ * `body` is the SSR body string containing both the serialized page object
+ * and the rendered React markup.
  */
 export interface PprSsrOutput {
-  head: string[];
+  head: string;
   body: string;
 }
 
 /**
- * @experimental Proposed contract.
- * Integration-defined cached public shell. The contract requires only
- * that its contents contain no request-specific data and can be
- * composed with a fresh page object via `composeWithPage`.
- *
- * The exact representation is deliberately `unknown` — shape can only
- * be decided after instrumenting a real adapter SSR lifecycle.
+ * A cached public shell — the parts of an SSR body that contain no
+ * request-specific data. Composed with a fresh page object per request.
  */
 export interface PprCachedShell {
-  data: unknown;
+  /** SSR head content — string, e.g. "<title data-inertia=\"\">Dashboard</title>" */
+  head: string;
+  /** SSR body markup — the `<div data-server-rendered="true" id="app">...</div>` part */
+  markup: string;
 }
 
 /**
- * @experimental Proposed contract.
- * A server integration implements this to let inertia-ppr use a cached
- * public shell before invoking SSR. All three methods are needed —
- * `lookupSafeShell` may return `null` at any time, in which case the
- * caller falls back to `render`.
+ * Contract a backend must satisfy to enable shell-cache composition.
+ * Mirrors the proven Inertia Laravel v3 flow:
+ * - `dispatch(page)` receives the fully-built page object before SSR POST fires
+ * - on miss: render via existing Inertia SSR (parent::dispatch)
+ * - on hit: compose a fresh `<script data-page="app">` + cached markup, return without SSR
+ *
+ * The `page` argument is opaque in the contract — the real shape is the
+ * Inertia page object (component, props, url, version, deferredProps, ...).
  */
 export interface PprSsrIntegration {
-  readonly name: string;
-
   /**
-   * Look for a safe, request-independent shell for this page.
-   * Return `null` if none exists or the integration cannot prove
-   * the shell is request-independent.
+   * Handle an SSR dispatch. Must:
+   * 1. Build a cache key from the page's stable dimensions (component + buildVersion + variation)
+   * 2. Check for a cached public shell
+   * 3. On hit: compose a fresh page object into the cached shell and return WITHOUT calling SSR
+   * 4. On miss: call the upstream SSR renderer, extract the public shell, cache it, return
+   *
+   * Must return `null` if SSR fails and no shell can be composed.
    */
-  lookupSafeShell(input: {
-    page: unknown;
-    variation: PprCacheVariation;
-  }): Promise<PprCachedShell | null>;
-
-  /**
-   * Compose a cached public shell with the current request's page
-   * object to produce a valid Inertia SSR output. Must produce
-   * output equivalent to a fresh SSR render without reusing stale
-   * page data.
-   */
-  composeWithPage(input: {
-    shell: PprCachedShell;
-    page: unknown;
-  }): PprSsrOutput;
-
-  /**
-   * Render via the existing Inertia SSR server. Wraps, never replaces,
-   * the upstream SSR renderer.
-   */
-  render(input: { page: unknown }): Promise<PprSsrOutput>;
+  dispatch(page: unknown): Promise<PprSsrOutput | null>;
 }
