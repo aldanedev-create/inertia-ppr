@@ -1,7 +1,9 @@
 # ADR-001: Shell-cache integration strategy
 
 ## Status
-Proposed — pending Phase 2 experiment (real Laravel adapter SSR lifecycle instrumentation)
+Accepted — proven in real Laravel 13 + Inertia Laravel 3.x + React 19 app
+
+Evidence: [SSR Integration Findings](../research/ssr-integration-findings.md)
 
 ## Context
 

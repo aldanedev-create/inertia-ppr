@@ -11,6 +11,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(\Inertia\Ssr\Gateway::class, \App\Ppr\PprGateway::class);
+        $this->app->singleton(\App\Ppr\PprGateway::class);
         //
     }
 
