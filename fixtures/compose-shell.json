@@ -1,0 +1,85 @@
+{
+  "algorithm": "composeShell",
+  "description": "Compose a cached public shell with a fresh page object. Output head/markup are exact strings; page is compared structurally after parsing the script tag content as JSON.",
+  "cases": [
+    {
+      "name": "basic dashboard with deferred props",
+      "input": {
+        "shell": {
+          "head": "<title data-inertia=\"\">Dashboard</title>",
+          "markup": "<div data-server-rendered=\"true\" id=\"app\"><main><h1>Dashboard</h1><p>Welcome, \u2026</p><p data-testid=\"fallback\">Loading statistics...</p></main></div>"
+        },
+        "page": {
+          "component": "Dashboard",
+          "props": { "errors": {} },
+          "url": "/dashboard",
+          "version": "abc123",
+          "deferredProps": { "default": ["user", "statistics"] }
+        }
+      },
+      "expected": {
+        "head": "<title data-inertia=\"\">Dashboard</title>",
+        "page": {
+          "component": "Dashboard",
+          "props": { "errors": {} },
+          "url": "/dashboard",
+          "version": "abc123",
+          "deferredProps": { "default": ["user", "statistics"] }
+        },
+        "markup": "<div data-server-rendered=\"true\" id=\"app\"><main><h1>Dashboard</h1><p>Welcome, \u2026</p><p data-testid=\"fallback\">Loading statistics...</p></main></div>"
+      }
+    },
+    {
+      "name": "different url on cache hit (Phase 2 proof)",
+      "input": {
+        "shell": {
+          "head": "<title data-inertia=\"\">Dashboard</title>",
+          "markup": "<div data-server-rendered=\"true\" id=\"app\"><main><h1>Dashboard</h1></main></div>"
+        },
+        "page": {
+          "component": "Dashboard",
+          "props": { "errors": {} },
+          "url": "/dashboard?test=1",
+          "version": "abc123",
+          "deferredProps": { "default": ["user", "statistics"] }
+        }
+      },
+      "expected": {
+        "head": "<title data-inertia=\"\">Dashboard</title>",
+        "page": {
+          "component": "Dashboard",
+          "props": { "errors": {} },
+          "url": "/dashboard?test=1",
+          "version": "abc123",
+          "deferredProps": { "default": ["user", "statistics"] }
+        },
+        "markup": "<div data-server-rendered=\"true\" id=\"app\"><main><h1>Dashboard</h1></main></div>"
+      }
+    },
+    {
+      "name": "page with unicode user id",
+      "input": {
+        "shell": {
+          "head": "<title>\u65e5\u672c\u8a9e</title>",
+          "markup": "<div data-server-rendered=\"true\" id=\"app\">content</div>"
+        },
+        "page": {
+          "component": "Home",
+          "props": { "greeting": "\u3053\u3093\u306b\u3061\u306f" },
+          "url": "/",
+          "version": "v1"
+        }
+      },
+      "expected": {
+        "head": "<title>\u65e5\u672c\u8a9e</title>",
+        "page": {
+          "component": "Home",
+          "props": { "greeting": "\u3053\u3093\u306b\u3061\u306f" },
+          "url": "/",
+          "version": "v1"
+        },
+        "markup": "<div data-server-rendered=\"true\" id=\"app\">content</div>"
+      }
+    }
+  ]
+}

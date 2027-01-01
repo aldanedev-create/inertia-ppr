@@ -3,3 +3,5 @@ export type {
   PprCachedShell,
   PprSsrIntegration,
 } from './contract';
+
+export { extractShell, composeShell } from './algorithm';

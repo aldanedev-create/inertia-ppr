@@ -1,0 +1,55 @@
+{
+  "algorithm": "extractShell",
+  "description": "Extract the public shell from an Inertia v3 SSR output. Returns null when the shell marker is not present.",
+  "cases": [
+    {
+      "name": "standard v3 ssr body",
+      "input": {
+        "head": "<title data-inertia=\"\">Dashboard</title>",
+        "body": "<script data-page=\"app\" type=\"application/json\">{\"component\":\"Dashboard\"}</script><div data-server-rendered=\"true\" id=\"app\"><main><h1>Dashboard</h1></main></div>"
+      },
+      "expected": {
+        "head": "<title data-inertia=\"\">Dashboard</title>",
+        "markup": "<div data-server-rendered=\"true\" id=\"app\"><main><h1>Dashboard</h1></main></div>"
+      }
+    },
+    {
+      "name": "empty markup",
+      "input": {
+        "head": "<title>Empty</title>",
+        "body": "<div data-server-rendered=\"true\" id=\"app\"></div>"
+      },
+      "expected": {
+        "head": "<title>Empty</title>",
+        "markup": "<div data-server-rendered=\"true\" id=\"app\"></div>"
+      }
+    },
+    {
+      "name": "missing marker returns null",
+      "input": {
+        "head": "<title>Other</title>",
+        "body": "<div class=\"something\">not the marker</div>"
+      },
+      "expected": null
+    },
+    {
+      "name": "empty body returns null",
+      "input": {
+        "head": "",
+        "body": ""
+      },
+      "expected": null
+    },
+    {
+      "name": "uses first marker occurrence",
+      "input": {
+        "head": "",
+        "body": "preamble<div data-server-rendered=\"true\" id=\"app\">first</div>middle<div data-server-rendered=\"true\" id=\"app\">second</div>"
+      },
+      "expected": {
+        "head": "",
+        "markup": "<div data-server-rendered=\"true\" id=\"app\">first</div>middle<div data-server-rendered=\"true\" id=\"app\">second</div>"
+      }
+    }
+  ]
+}

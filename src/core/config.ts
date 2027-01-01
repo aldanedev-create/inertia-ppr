@@ -3,17 +3,26 @@ export interface PprCacheConfig {
   driver?: string;
 }
 
-export interface PprRenderingConfig {
-  ssr?: boolean;
+export interface PprEligibilityConfig {
+  components?: string[];
 }
 
-export interface PprDefaultsConfig {
+export interface PprVariationConfig {
+  requireLocale?: boolean;
+  includeTenant?: boolean;
+  includeAuthScope?: boolean;
+}
+
+export interface PprBoundaryConfig {
   fallback?: 'skeleton' | 'none';
+  timeoutMs?: number;
 }
 
 export interface PprConfig {
   enabled?: boolean;
   cache?: PprCacheConfig;
-  rendering?: PprRenderingConfig;
-  defaults?: PprDefaultsConfig;
+  eligibility?: PprEligibilityConfig;
+  variation?: PprVariationConfig;
+  boundaries?: Record<string, PprBoundaryConfig>;
+  debug?: boolean;
 }

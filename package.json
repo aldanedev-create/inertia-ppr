@@ -4,7 +4,12 @@
   "description": "Partial Prerendering for Inertia.js",
   "type": "module",
   "sideEffects": false,
-  "files": ["dist", "README.md", "LICENSE"],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "fixtures"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -26,9 +31,15 @@
     "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@inertiajs/react": { "optional": true },
-    "react": { "optional": true },
-    "react-dom": { "optional": true }
+    "@inertiajs/react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@inertiajs/react": "^3.0.0",

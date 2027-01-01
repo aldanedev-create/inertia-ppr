@@ -12,6 +12,13 @@ export type { PprCacheVariation } from './variation';
 export type {
   PprConfig,
   PprCacheConfig,
-  PprRenderingConfig,
-  PprDefaultsConfig,
+  PprEligibilityConfig,
+  PprVariationConfig,
+  PprBoundaryConfig,
 } from './config';
+export {
+  definePprConfig,
+  validatePprConfig,
+  assertValidPprConfig,
+} from './define-config';
+export type { PprConfigValidationResult } from './define-config';
