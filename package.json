@@ -18,6 +18,10 @@
     "./react": {
       "types": "./dist/react/index.d.ts",
       "import": "./dist/react/index.js"
+    },
+    "./vue": {
+      "types": "./dist/vue/index.d.ts",
+      "import": "./dist/vue/index.js"
     }
   },
   "scripts": {
@@ -28,7 +32,9 @@
   "peerDependencies": {
     "@inertiajs/react": "^3.0.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "@inertiajs/vue3": "^3.0.0",
+    "vue": "^3.3.0"
   },
   "peerDependenciesMeta": {
     "@inertiajs/react": {
@@ -38,6 +44,12 @@
       "optional": true
     },
     "react-dom": {
+      "optional": true
+    },
+    "@inertiajs/vue3": {
+      "optional": true
+    },
+    "vue": {
       "optional": true
     }
   },
