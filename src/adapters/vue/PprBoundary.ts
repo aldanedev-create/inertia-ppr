@@ -6,13 +6,16 @@ import {
   onMounted,
   watch,
   type ComputedRef,
+  type PropType,
   type SlotsType,
 } from 'vue';
 import { Deferred, usePage } from '@inertiajs/vue3';
 import { usePprContext } from './context';
+import { PprSkeleton } from './PprSkeleton';
+import { PprRetry } from './PprRetry';
 
 export interface PprBoundaryProps {
-  name: string;
+  name: string | string[];
 }
 
 export interface PprBoundarySlotScope {
@@ -29,22 +32,25 @@ export const PprBoundary = defineComponent({
   name: 'PprBoundary',
   props: {
     name: {
-      type: String,
+      type: [String, Array] as PropType<string | string[]>,
       required: true,
     },
   },
   slots: Object as PprBoundarySlots,
   setup(props, { slots }) {
     const ctx = usePprContext();
+    const names = computed(() =>
+      Array.isArray(props.name) ? props.name : [props.name]
+    );
 
     const register = () => {
       if (ctx.enabled.value) {
-        ctx.registerBoundary(props.name);
+        names.value.forEach((n) => ctx.registerBoundary(n));
       }
     };
 
     const unregister = () => {
-      ctx.unregisterBoundary(props.name);
+      names.value.forEach((n) => ctx.unregisterBoundary(n));
     };
 
     onMounted(register);
@@ -62,7 +68,29 @@ export const PprBoundary = defineComponent({
       if (!ctx.enabled.value) {
         return slots.default?.({ reloading: false });
       }
-      return h(Deferred, { data: props.name }, slots as any);
+
+      const config = ctx.config.value;
+      const key = Array.isArray(props.name)
+        ? props.name[0] ?? ''
+        : props.name;
+      const boundaryFallback = config.boundaries?.[key]?.fallback ?? 'skeleton';
+
+      const fallbackSlot = slots.fallback
+        ? slots.fallback
+        : boundaryFallback !== 'none'
+          ? () => h(PprSkeleton, config.skeleton)
+          : undefined;
+
+      const rescueSlot = slots.rescue
+        ? slots.rescue
+        : () => h(PprRetry, { name: props.name, ...config.rescue });
+
+      const slotsToPass: Record<string, any> = {};
+      if (slots.default) slotsToPass.default = slots.default;
+      if (fallbackSlot) slotsToPass.fallback = fallbackSlot;
+      if (rescueSlot) slotsToPass.rescue = rescueSlot;
+
+      return h(Deferred, { data: props.name }, slotsToPass);
     };
   },
 });

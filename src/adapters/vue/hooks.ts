@@ -1,6 +1,7 @@
 import { computed, type ComputedRef } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { usePprContext } from './context';
+import type { PprVueConfig } from './config';
 
 export interface PprShellState {
   shellCacheHit: boolean;
@@ -11,6 +12,7 @@ export interface PprApi {
   enabled: ComputedRef<boolean>;
   boundaries: ComputedRef<string[]>;
   shellState: ComputedRef<PprShellState | undefined>;
+  config: ComputedRef<PprVueConfig>;
 }
 
 export function usePprEnabled(): ComputedRef<boolean> {
@@ -20,6 +22,10 @@ export function usePprEnabled(): ComputedRef<boolean> {
 export function usePprBoundaries(): ComputedRef<string[]> {
   const ctx = usePprContext();
   return computed(() => Array.from(ctx.boundaries.value));
+}
+
+export function usePprConfig(): ComputedRef<PprVueConfig> {
+  return usePprContext().config;
 }
 
 export function usePpr(): PprApi {
@@ -43,5 +49,6 @@ export function usePpr(): PprApi {
     enabled: ctx.enabled,
     boundaries,
     shellState,
+    config: ctx.config,
   };
 }

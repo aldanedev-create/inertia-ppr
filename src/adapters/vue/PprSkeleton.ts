@@ -2,15 +2,22 @@ import { defineComponent, h } from 'vue';
 
 export interface PprSkeletonProps {
   lines?: number;
+  height?: string;
+  gap?: string;
+  rounded?: string;
+  width?: string;
+  label?: string;
 }
 
 export const PprSkeleton = defineComponent({
   name: 'PprSkeleton',
   props: {
-    lines: {
-      type: Number,
-      default: 3,
-    },
+    lines: { type: Number, default: 3 },
+    height: { type: String, default: '1em' },
+    gap: { type: String, default: '0.25em' },
+    rounded: { type: String, default: '0.25em' },
+    width: { type: String, default: '100%' },
+    label: { type: String, default: 'Loading' },
   },
   setup(props) {
     return () =>
@@ -19,17 +26,18 @@ export const PprSkeleton = defineComponent({
         {
           'data-ppr-skeleton': '',
           'aria-busy': 'true',
-          'aria-label': 'Loading',
+          'aria-label': props.label,
+          style: { display: 'flex', flexDirection: 'column', gap: props.gap },
         },
         Array.from({ length: props.lines }, (_, i) =>
           h('div', {
             key: i,
             style: {
-              height: '1em',
-              margin: '0.25em 0',
+              height: props.height,
+              width: props.width,
               backgroundColor: 'currentColor',
               opacity: 0.1,
-              borderRadius: '0.25em',
+              borderRadius: props.rounded,
             },
           })
         )
