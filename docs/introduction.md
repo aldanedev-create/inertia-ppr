@@ -50,7 +50,7 @@ inertia-ppr/
 
 ## Alpha Status
 
-`inertia-ppr@0.1.0-alpha.1` is **experimental**.
+`inertia-ppr@0.1.0-alpha.2` is **experimental**.
 
 - The npm package is structurally complete: three framework integrations, algorithms, fixtures, and contracts.
 - **One backend bridge is proven** — Laravel, through the reference implementation in `examples/react/app/Ppr/PprGateway.php`.
