@@ -10,5 +10,6 @@ export default defineConfig({
     include: ['tests/**/*.test.{ts,tsx}'],
     environment: 'node',
     environmentMatchGlobs: [['tests/adapters/**', 'jsdom']],
+    globals: true,
   },
 });

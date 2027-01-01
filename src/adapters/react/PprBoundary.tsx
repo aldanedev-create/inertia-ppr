@@ -1,28 +1,39 @@
 import { Deferred, usePage } from '@inertiajs/react';
 import { useContext, useEffect, type ReactNode } from 'react';
 import { PprContext } from './Ppr';
+import { PprSkeleton } from './PprSkeleton';
+import { PprRetry } from './PprRetry';
 
 export interface PprBoundaryProps {
-  name: string;
-  fallback: ReactNode;
+  name: string | string[];
+  fallback?: ReactNode;
+  rescue?: ReactNode;
   children: ReactNode;
 }
 
-export function PprBoundary({ name, fallback, children }: PprBoundaryProps) {
-  const { enabled, registerBoundary, unregisterBoundary } = useContext(PprContext);
+export function PprBoundary({ name, fallback, rescue, children }: PprBoundaryProps) {
+  const { enabled, registerBoundary, unregisterBoundary, config } = useContext(PprContext);
+  const names = Array.isArray(name) ? name : [name];
+  const key = names[0] ?? '';
 
   useEffect(() => {
     if (!enabled) return;
-    registerBoundary(name);
-    return () => unregisterBoundary(name);
+    names.forEach((n) => registerBoundary(n));
+    return () => names.forEach((n) => unregisterBoundary(n));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, enabled, registerBoundary, unregisterBoundary]);
 
   if (!enabled) {
     return <>{children}</>;
   }
 
+  const boundaryFallback = config.boundaries?.[key]?.fallback ?? 'skeleton';
+  const resolvedFallback =
+    fallback ?? (boundaryFallback !== 'none' ? <PprSkeleton {...(config.skeleton ?? {})} /> : null);
+  const resolvedRescue = rescue ?? <PprRetry name={name} {...(config.rescue ?? {})} />;
+
   return (
-    <Deferred data={name} fallback={fallback}>
+    <Deferred data={name} fallback={resolvedFallback} rescue={resolvedRescue}>
       {children}
     </Deferred>
   );

@@ -6,13 +6,19 @@ const deferredSpy = vi.fn();
 
 vi.mock('@inertiajs/react', () => ({
   usePage: () => ({ props: {}, url: '/', version: 'v1' }),
-  Deferred: (props: { data: string; fallback: ReactNode; children: ReactNode }) => {
+  router: { reload: vi.fn() },
+  Deferred: (props: {
+    data: string | string[];
+    fallback: ReactNode;
+    rescue?: ReactNode;
+    children: ReactNode;
+  }) => {
     deferredSpy(props);
     return <>{props.children}</>;
   },
 }));
 
-import { Ppr, PprBoundary } from '../../../src/adapters/react';
+import { Ppr, PprBoundary, PprSkeleton } from '../../../src/adapters/react';
 
 describe('PprBoundary', () => {
   it('delegates to native Deferred when Ppr enabled', () => {
@@ -24,13 +30,9 @@ describe('PprBoundary', () => {
         </PprBoundary>
       </Ppr>
     );
-    // Boundary registers with context on mount, causing a re-render.
-    // Deferred may be called more than once — verify delegation occurred
-    // with the right props, not exact call count.
     expect(deferredSpy).toHaveBeenCalled();
     const call = deferredSpy.mock.calls.at(-1)![0];
     expect(call.data).toBe('statistics');
-    expect(call.fallback).toBeTruthy();
   });
 
   it('renders children directly when Ppr disabled (no Deferred call)', () => {
@@ -43,5 +45,62 @@ describe('PprBoundary', () => {
       </Ppr>
     );
     expect(deferredSpy).not.toHaveBeenCalled();
+  });
+
+  it('uses skeleton as default fallback when fallback prop omitted', () => {
+    deferredSpy.mockClear();
+    render(
+      <Ppr>
+        <PprBoundary name="statistics">
+          <p>Content</p>
+        </PprBoundary>
+      </Ppr>
+    );
+    const call = deferredSpy.mock.calls.at(-1)![0];
+    expect(call.fallback).toBeTruthy();
+    // The fallback is a React element whose type is PprSkeleton and
+    // whose props come from merged config (DEFAULT_SKELETON overrides).
+    expect(call.fallback.type).toBe(PprSkeleton);
+    expect(call.fallback.props.label).toBe('Loading');
+    expect(call.fallback.props.lines).toBe(3);
+  });
+
+  it('passes rescue to Deferred', () => {
+    deferredSpy.mockClear();
+    render(
+      <Ppr>
+        <PprBoundary name="statistics" rescue={<p>Failed</p>}>
+          <p>Content</p>
+        </PprBoundary>
+      </Ppr>
+    );
+    const call = deferredSpy.mock.calls.at(-1)![0];
+    expect(call.rescue).toBeTruthy();
+  });
+
+  it('config boundaries fallback=none suppresses default skeleton', () => {
+    deferredSpy.mockClear();
+    render(
+      <Ppr config={{ boundaries: { statistics: { fallback: 'none' } } }}>
+        <PprBoundary name="statistics">
+          <p>Content</p>
+        </PprBoundary>
+      </Ppr>
+    );
+    const call = deferredSpy.mock.calls.at(-1)![0];
+    expect(call.fallback).toBeNull();
+  });
+
+  it('accepts name as array', () => {
+    deferredSpy.mockClear();
+    render(
+      <Ppr>
+        <PprBoundary name={['user', 'statistics']}>
+          <p>Content</p>
+        </PprBoundary>
+      </Ppr>
+    );
+    const call = deferredSpy.mock.calls.at(-1)![0];
+    expect(call.data).toEqual(['user', 'statistics']);
   });
 });
