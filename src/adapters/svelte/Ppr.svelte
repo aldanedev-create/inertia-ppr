@@ -18,6 +18,7 @@
 
   $effect(() => {
     ctx.enabled = enabled;
+    ctx.config = createPprConfig(config);
   });
 </script>
 

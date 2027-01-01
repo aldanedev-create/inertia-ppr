@@ -15,12 +15,15 @@ export class PprContext {
 
   register(name: string): void {
     if (!this.boundaries.includes(name)) {
-      this.boundaries = [...this.boundaries, name];
+      this.boundaries.push(name);
     }
   }
 
   unregister(name: string): void {
-    this.boundaries = this.boundaries.filter((n) => n !== name);
+    const idx = this.boundaries.indexOf(name);
+    if (idx !== -1) {
+      this.boundaries.splice(idx, 1);
+    }
   }
 }
 
