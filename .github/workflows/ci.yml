@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  build:
+    name: Build + tarball smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Pack + import smoke test
+        run: bash scripts/pack-smoke.sh
+
+  min-inertia:
+    name: Minimum Inertia version (3.1.0)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Downgrade @inertiajs/* to the peer floor
+        run: |
+          npm install --no-save \
+            @inertiajs/react@3.1.0 \
+            @inertiajs/vue3@3.1.0 \
+            @inertiajs/svelte@3.1.0
+      - name: Confirm versions
+        run: npm list @inertiajs/react @inertiajs/vue3 @inertiajs/svelte --depth=0
+      - run: npm run typecheck
+      - run: npm test

@@ -95,5 +95,25 @@
   "engines": {
     "node": ">=22"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aldanedev-create/inertia-ppr.git"
+  },
+  "homepage": "https://github.com/aldanedev-create/inertia-ppr#readme",
+  "bugs": {
+    "url": "https://github.com/aldanedev-create/inertia-ppr/issues"
+  },
+  "author": "aldanedev-create",
+  "keywords": [
+    "inertia",
+    "inertiajs",
+    "ppr",
+    "partial-prerendering",
+    "ssr",
+    "deferred",
+    "react",
+    "vue",
+    "svelte"
+  ]
 }
