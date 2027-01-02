@@ -11,20 +11,34 @@
         },
         "page": {
           "component": "Dashboard",
-          "props": { "errors": {} },
+          "props": {
+            "errors": {}
+          },
           "url": "/dashboard",
           "version": "abc123",
-          "deferredProps": { "default": ["user", "statistics"] }
+          "deferredProps": {
+            "default": [
+              "user",
+              "statistics"
+            ]
+          }
         }
       },
       "expected": {
         "head": "<title data-inertia=\"\">Dashboard</title>",
         "page": {
           "component": "Dashboard",
-          "props": { "errors": {} },
+          "props": {
+            "errors": {}
+          },
           "url": "/dashboard",
           "version": "abc123",
-          "deferredProps": { "default": ["user", "statistics"] }
+          "deferredProps": {
+            "default": [
+              "user",
+              "statistics"
+            ]
+          }
         },
         "markup": "<div data-server-rendered=\"true\" id=\"app\"><main><h1>Dashboard</h1><p>Welcome, \u2026</p><p data-testid=\"fallback\">Loading statistics...</p></main></div>"
       }
@@ -38,20 +52,34 @@
         },
         "page": {
           "component": "Dashboard",
-          "props": { "errors": {} },
+          "props": {
+            "errors": {}
+          },
           "url": "/dashboard?test=1",
           "version": "abc123",
-          "deferredProps": { "default": ["user", "statistics"] }
+          "deferredProps": {
+            "default": [
+              "user",
+              "statistics"
+            ]
+          }
         }
       },
       "expected": {
         "head": "<title data-inertia=\"\">Dashboard</title>",
         "page": {
           "component": "Dashboard",
-          "props": { "errors": {} },
+          "props": {
+            "errors": {}
+          },
           "url": "/dashboard?test=1",
           "version": "abc123",
-          "deferredProps": { "default": ["user", "statistics"] }
+          "deferredProps": {
+            "default": [
+              "user",
+              "statistics"
+            ]
+          }
         },
         "markup": "<div data-server-rendered=\"true\" id=\"app\"><main><h1>Dashboard</h1></main></div>"
       }
@@ -65,7 +93,9 @@
         },
         "page": {
           "component": "Home",
-          "props": { "greeting": "\u3053\u3093\u306b\u3061\u306f" },
+          "props": {
+            "greeting": "\u3053\u3093\u306b\u3061\u306f"
+          },
           "url": "/",
           "version": "v1"
         }
@@ -74,11 +104,42 @@
         "head": "<title>\u65e5\u672c\u8a9e</title>",
         "page": {
           "component": "Home",
-          "props": { "greeting": "\u3053\u3093\u306b\u3061\u306f" },
+          "props": {
+            "greeting": "\u3053\u3093\u306b\u3061\u306f"
+          },
           "url": "/",
           "version": "v1"
         },
         "markup": "<div data-server-rendered=\"true\" id=\"app\">content</div>"
+      }
+    },
+    {
+      "name": "hostile string in prop does not break out of script tag",
+      "input": {
+        "shell": {
+          "head": "<title>Test</title>",
+          "markup": "<div data-server-rendered=\"true\" id=\"app\">markup</div>"
+        },
+        "page": {
+          "component": "Evil",
+          "props": {
+            "name": "</script><img src=x onerror=alert(1)>"
+          },
+          "url": "/evil",
+          "version": "v1"
+        }
+      },
+      "expected": {
+        "head": "<title>Test</title>",
+        "page": {
+          "component": "Evil",
+          "props": {
+            "name": "</script><img src=x onerror=alert(1)>"
+          },
+          "url": "/evil",
+          "version": "v1"
+        },
+        "markup": "<div data-server-rendered=\"true\" id=\"app\">markup</div>"
       }
     }
   ]

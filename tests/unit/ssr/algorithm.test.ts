@@ -53,3 +53,41 @@ describe('composeShell — conformance with fixtures', () => {
     });
   }
 });
+
+describe('composeShell — XSS safety (raw body)', () => {
+  for (const c of composeFixtures.cases) {
+    it(`exactly one </script> in body — ${c.name}`, () => {
+      const output = composeShell(c.input.shell, c.input.page);
+      // The body must have exactly one </script> — the one we added
+      // to close the script tag. No literal </script> may appear inside
+      // the serialized page JSON.
+      const count = output.body.split('</script>').length - 1;
+      expect(count).toBe(1);
+    });
+  }
+
+  it('hostile string is escaped — raw body has no </script> breakout', () => {
+    const c = composeFixtures.cases.find(
+      (x) => x.name === 'hostile string in prop does not break out of script tag'
+    );
+    expect(c).toBeDefined();
+
+    const output = composeShell(c!.input.shell, c!.input.page);
+
+    // The dangerous substring must NOT appear verbatim in the raw body
+    expect(output.body).not.toContain('</script><img');
+    expect(output.body).not.toContain('<img src=x');
+
+    // The escaped form should appear
+    expect(output.body).toContain('\u003c/script\u003e');
+    expect(output.body).toContain('\u003cimg');
+
+    // And the JSON still parses correctly — prop value preserved
+    const scriptContent = output.body.slice(
+      output.body.indexOf('>') + 1,
+      output.body.indexOf('</script>')
+    );
+    const parsed = JSON.parse(scriptContent);
+    expect(parsed.props.name).toBe('</script><img src=x onerror=alert(1)>');
+  });
+});

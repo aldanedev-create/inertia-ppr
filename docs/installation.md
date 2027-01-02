@@ -84,7 +84,7 @@ Check that your `node_modules` contains the expected version:
 npm ls inertia-ppr
 ```
 
-The installed version should be `0.1.0-alpha.2` or later.
+The installed version should be `0.1.0` or later.
 
 Also check that your bundler supports the package `exports` field (Vite 4+, webpack 5+, etc.).
 

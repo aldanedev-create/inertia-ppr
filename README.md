@@ -137,7 +137,7 @@ Your existing routes, controllers, Inertia configuration, SSR setup, and pages d
 
 ## Status
 
-`inertia-ppr@0.1.0-alpha.2` — **experimental**. Do not use in production.
+`inertia-ppr@0.1.0` — **experimental**. Do not use in production.
 
 | What | Status |
 |---|---|
