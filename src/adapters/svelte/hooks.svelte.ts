@@ -3,16 +3,10 @@ import { getPprContext } from './context.svelte.js';
 import type { PprSvelteConfig } from './config.svelte.js';
 import type { PprBoundaryStatus } from './types.js';
 
-export interface PprShellState {
-  shellCacheHit: boolean;
-  cachedAt?: number;
-}
-
 export interface PprApi {
   readonly enabled: boolean;
   readonly boundaries: string[];
   readonly config: PprSvelteConfig;
-  readonly shellState: PprShellState | undefined;
 }
 
 export interface PprBoundaryState<T = unknown> {
@@ -35,15 +29,6 @@ export function usePprConfig(): PprSvelteConfig {
 
 export function usePpr(): PprApi {
   const ctx = getPprContext();
-  const page = usePage();
-
-  const shellState = $derived.by<PprShellState | undefined>(() => {
-    const meta = (page.props as Record<string, unknown>)['ppr'] as
-      | { shellCacheHit?: boolean; cachedAt?: number }
-      | undefined;
-    if (!meta) return undefined;
-    return { shellCacheHit: meta.shellCacheHit ?? false, cachedAt: meta.cachedAt };
-  });
 
   return {
     get enabled() {
@@ -55,19 +40,20 @@ export function usePpr(): PprApi {
     get config() {
       return ctx.config;
     },
-    get shellState() {
-      return shellState;
-    },
   };
 }
 
 export function usePprBoundary<T = unknown>(name: string): PprBoundaryState<T> {
   const page = usePage();
   const data = $derived((page.props as Record<string, unknown>)[name] as T | undefined);
+  const rescuedProps = $derived(
+    ((page as { rescuedProps?: string[] }).rescuedProps ?? []) as string[]
+  );
 
   return {
     name,
     get status(): PprBoundaryStatus {
+      if (rescuedProps.includes(name)) return 'rescued';
       return data !== undefined ? 'resolved' : 'pending';
     },
     get data() {

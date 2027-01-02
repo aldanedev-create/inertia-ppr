@@ -18,7 +18,7 @@ export {
   usePprEnabled,
   usePprConfig,
 } from './hooks';
-export type { PprApi, PprShellState } from './hooks';
+export type { PprApi } from './hooks';
 export { pprReload } from './reload';
 export type { PprReloadOptions } from './reload';
 export { createPprConfig, DEFAULT_SKELETON, DEFAULT_RESCUE } from './config';

@@ -11,7 +11,7 @@ export {
   usePprEnabled,
   usePprConfig,
 } from './hooks.svelte.js';
-export type { PprApi, PprBoundaryState, PprShellState } from './hooks.svelte.js';
+export type { PprApi, PprBoundaryState } from './hooks.svelte.js';
 
 export { createPprConfig, DEFAULT_SKELETON, DEFAULT_RESCUE } from './config.svelte.js';
 export type {

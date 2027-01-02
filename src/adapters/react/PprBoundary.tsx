@@ -4,38 +4,47 @@ import { PprContext } from './Ppr';
 import { PprSkeleton } from './PprSkeleton';
 import { PprRetry } from './PprRetry';
 
+interface DeferredSlotProps {
+  reloading: boolean;
+}
+
 export interface PprBoundaryProps {
   name: string | string[];
   fallback?: ReactNode;
-  rescue?: ReactNode;
-  children: ReactNode;
+  rescue?: ReactNode | ((props: DeferredSlotProps) => ReactNode);
+  children: ReactNode | ((props: DeferredSlotProps) => ReactNode);
 }
 
 export function PprBoundary({ name, fallback, rescue, children }: PprBoundaryProps) {
   const { enabled, registerBoundary, unregisterBoundary, config } = useContext(PprContext);
   const names = Array.isArray(name) ? name : [name];
   const key = names[0] ?? '';
-  // Depend on the joined string — arrays from props are new refs every
-  // render, which caused the effect to loop (render -> effect -> setState ->
-  // render). A string is stable across renders when its contents match.
   const namesKey = names.join(',');
 
   useEffect(() => {
     if (!enabled) return;
     names.forEach((n) => registerBoundary(n));
     return () => names.forEach((n) => unregisterBoundary(n));
-    // `names` is stable because namesKey has the same contents
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [namesKey, enabled, registerBoundary, unregisterBoundary]);
 
   if (!enabled) {
-    return <>{children}</>;
+    // If children is a render function, call it with reloading:false.
+    return <>{typeof children === 'function' ? children({ reloading: false }) : children}</>;
   }
 
   const boundaryFallback = config.boundaries?.[key]?.fallback ?? 'skeleton';
   const resolvedFallback =
     fallback ?? (boundaryFallback !== 'none' ? <PprSkeleton {...(config.skeleton ?? {})} /> : null);
-  const resolvedRescue = rescue ?? <PprRetry name={name} {...(config.rescue ?? {})} />;
+
+  // Rescue: if user provided a node or function, pass it through.
+  // If not provided, default to a scoped function so PprRetry receives reloading.
+  const resolvedRescue: ReactNode | ((scope: DeferredSlotProps) => ReactNode) =
+    rescue !== undefined
+      ? rescue
+      : (scope: DeferredSlotProps) => (
+          <PprRetry name={name} reloading={scope.reloading} {...(config.rescue ?? {})} />
+        );
 
   return (
     <Deferred data={name} fallback={resolvedFallback} rescue={resolvedRescue}>
@@ -46,16 +55,24 @@ export function PprBoundary({ name, fallback, rescue, children }: PprBoundaryPro
 
 export interface PprBoundaryState<T = unknown> {
   name: string;
-  status: 'pending' | 'resolved';
+  status: 'pending' | 'resolved' | 'rescued';
   data: T | undefined;
 }
 
 export function usePprBoundary<T = unknown>(name: string): PprBoundaryState<T> {
-  const { props } = usePage();
-  const data = (props as Record<string, unknown>)[name] as T | undefined;
-  return {
-    name,
-    status: data !== undefined ? 'resolved' : 'pending',
-    data,
-  };
+  const page = usePage();
+  const data = (page.props as Record<string, unknown>)[name] as T | undefined;
+  const rescuedProps = (page as { rescuedProps?: string[] }).rescuedProps;
+  const isRescued = Array.isArray(rescuedProps) && rescuedProps.includes(name);
+
+  let status: 'pending' | 'resolved' | 'rescued';
+  if (isRescued) {
+    status = 'rescued';
+  } else if (data !== undefined) {
+    status = 'resolved';
+  } else {
+    status = 'pending';
+  }
+
+  return { name, status, data };
 }

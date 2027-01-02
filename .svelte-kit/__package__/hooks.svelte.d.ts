@@ -1,14 +1,9 @@
 import type { PprSvelteConfig } from './config.svelte.js';
 import type { PprBoundaryStatus } from './types.js';
-export interface PprShellState {
-    shellCacheHit: boolean;
-    cachedAt?: number;
-}
 export interface PprApi {
     readonly enabled: boolean;
     readonly boundaries: string[];
     readonly config: PprSvelteConfig;
-    readonly shellState: PprShellState | undefined;
 }
 export interface PprBoundaryState<T = unknown> {
     readonly name: string;

@@ -52,14 +52,8 @@ describe('usePpr', () => {
     const { result } = renderHook(() => usePpr(), { wrapper });
     expect(result.current.enabled).toBe(true);
     expect(result.current.boundaries).toEqual([]);
-    expect(result.current.shellState).toBeUndefined();
-  });
+      });
 
-  it('reads shellState from page props.ppr', () => {
-    mockPageProps = { ppr: { shellCacheHit: true, cachedAt: 500 } };
-    const { result } = renderHook(() => usePpr(), { wrapper });
-    expect(result.current.shellState).toEqual({ shellCacheHit: true, cachedAt: 500 });
-  });
 });
 
 describe('usePprBoundary', () => {

@@ -17,4 +17,4 @@ export type {
   PprRescueOptions,
 } from './config';
 export { usePpr } from './hooks';
-export type { PprApi, PprShellState } from './hooks';
+export type { PprApi } from './hooks';

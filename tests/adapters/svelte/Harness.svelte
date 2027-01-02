@@ -22,6 +22,5 @@
   data-boundaries={boundaries.join(',')}
   data-status={boundary.status}
   data-data={JSON.stringify(boundary.data ?? null)}
-  data-shell={String(api.shellState?.shellCacheHit ?? 'none')}
   data-skeleton-lines={String(config.skeleton?.lines ?? '')}
 ></div>

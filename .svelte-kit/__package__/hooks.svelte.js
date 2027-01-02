@@ -11,13 +11,6 @@ export function usePprConfig() {
 }
 export function usePpr() {
     const ctx = getPprContext();
-    const page = usePage();
-    const shellState = $derived.by(() => {
-        const meta = page.props['ppr'];
-        if (!meta)
-            return undefined;
-        return { shellCacheHit: meta.shellCacheHit ?? false, cachedAt: meta.cachedAt };
-    });
     return {
         get enabled() {
             return ctx.enabled;
@@ -28,17 +21,17 @@ export function usePpr() {
         get config() {
             return ctx.config;
         },
-        get shellState() {
-            return shellState;
-        },
     };
 }
 export function usePprBoundary(name) {
     const page = usePage();
     const data = $derived(page.props[name]);
+    const rescuedProps = $derived((page.rescuedProps ?? []));
     return {
         name,
         get status() {
+            if (rescuedProps.includes(name))
+                return 'rescued';
             return data !== undefined ? 'resolved' : 'pending';
         },
         get data() {

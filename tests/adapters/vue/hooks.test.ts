@@ -84,7 +84,7 @@ describe('usePpr', () => {
           h('div', {
             'data-enabled': String(api.enabled.value),
             'data-b': String(api.boundaries.value.length),
-            'data-shell': String(api.shellState.value === undefined),
+            
           });
       },
     });
@@ -94,28 +94,9 @@ describe('usePpr', () => {
     const div = wrapper.find('div');
     expect(div.attributes('data-enabled')).toBe('true');
     expect(div.attributes('data-b')).toBe('0');
-    expect(div.attributes('data-shell')).toBe('true');
+    
   });
 
-  it('reads shellState from page.props.ppr', () => {
-    mockPage.props = { ppr: { shellCacheHit: true, cachedAt: 500 } };
-    const Test = defineComponent({
-      setup() {
-        const api = usePpr();
-        return () =>
-          h('div', {
-            'data-hit': String(api.shellState.value?.shellCacheHit),
-            'data-at': String(api.shellState.value?.cachedAt),
-          });
-      },
-    });
-    const wrapper = mount({
-      render: () => h(Ppr, null, { default: () => h(Test) }),
-    });
-    const div = wrapper.find('div');
-    expect(div.attributes('data-hit')).toBe('true');
-    expect(div.attributes('data-at')).toBe('500');
-  });
 });
 
 describe('usePprBoundary', () => {

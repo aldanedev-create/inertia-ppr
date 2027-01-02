@@ -13,19 +13,13 @@ function resetPage() {
 beforeEach(resetPage);
 
 describe('usePpr', () => {
-  it('defaults to enabled with no boundaries and no shellState', () => {
+  it('defaults to enabled with no boundaries', () => {
     const { container } = render(Harness);
     const div = container.querySelector('div')!;
     expect(div.getAttribute('data-enabled')).toBe('true');
     expect(div.getAttribute('data-boundaries')).toBe('');
-    expect(div.getAttribute('data-shell')).toBe('none');
   });
 
-  it('reads shellState from page.props.ppr', () => {
-    page.props = { ppr: { shellCacheHit: true, cachedAt: 500 } };
-    const { container } = render(Harness);
-    expect(container.querySelector('div')!.getAttribute('data-shell')).toBe('true');
-  });
 });
 
 describe('usePprBoundary', () => {

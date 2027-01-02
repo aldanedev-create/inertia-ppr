@@ -81,9 +81,15 @@ export const PprBoundary = defineComponent({
           ? () => h(PprSkeleton, config.skeleton)
           : undefined;
 
+      // Rescue default: scoped slot so PprRetry receives reloading
       const rescueSlot = slots.rescue
         ? slots.rescue
-        : () => h(PprRetry, { name: props.name, ...config.rescue });
+        : (scope: PprBoundarySlotScope) =>
+            h(PprRetry, {
+              name: props.name,
+              reloading: scope?.reloading ?? false,
+              ...config.rescue,
+            });
 
       const slotsToPass: Record<string, any> = {};
       if (slots.default) slotsToPass.default = slots.default;
@@ -97,7 +103,7 @@ export const PprBoundary = defineComponent({
 
 export interface PprBoundaryState<T = unknown> {
   name: string;
-  status: ComputedRef<'pending' | 'resolved'>;
+  status: ComputedRef<'pending' | 'resolved' | 'rescued'>;
   data: ComputedRef<T | undefined>;
 }
 
@@ -106,8 +112,13 @@ export function usePprBoundary<T = unknown>(name: string): PprBoundaryState<T> {
   const data = computed(
     () => (page.props as Record<string, unknown>)[name] as T | undefined
   );
-  const status = computed<'pending' | 'resolved'>(() =>
-    data.value !== undefined ? 'resolved' : 'pending'
+  const rescuedProps = computed<string[]>(
+    () => ((page as { rescuedProps?: string[] }).rescuedProps ?? []) as string[]
   );
+  const status = computed<'pending' | 'resolved' | 'rescued'>(() => {
+    if (rescuedProps.value.includes(name)) return 'rescued';
+    if (data.value !== undefined) return 'resolved';
+    return 'pending';
+  });
   return { name, status, data };
 }
