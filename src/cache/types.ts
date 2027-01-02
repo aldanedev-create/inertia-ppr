@@ -1,6 +1,7 @@
 export interface PprCacheEntry {
   key: string;
-  html: string;
+  head: string;
+  markup: string;
   createdAt: number;
   expiresAt?: number;
   tags?: string[];

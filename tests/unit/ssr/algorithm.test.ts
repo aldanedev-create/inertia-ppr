@@ -79,8 +79,8 @@ describe('composeShell — XSS safety (raw body)', () => {
     expect(output.body).not.toContain('<img src=x');
 
     // The escaped form should appear
-    expect(output.body).toContain('\u003c/script\u003e');
-    expect(output.body).toContain('\u003cimg');
+    expect(output.body).toContain(String.raw`\u003c/script\u003e`);
+    expect(output.body).toContain(String.raw`\u003cimg`);
 
     // And the JSON still parses correctly — prop value preserved
     const scriptContent = output.body.slice(

@@ -5,7 +5,8 @@ import type { PprCacheEntry } from '../../../src/cache';
 function makeEntry(overrides: Partial<PprCacheEntry> = {}): PprCacheEntry {
   return {
     key: 'k',
-    html: '<html></html>',
+    head: '<title>Test</title>',
+    markup: '<div data-server-rendered="true" id="app">content</div>',
     createdAt: Date.now(),
     buildVersion: '1.0.0',
     metadata: { component: 'Dashboard', cachePolicy: 'ttl' },
@@ -23,7 +24,8 @@ describe('MemoryCacheProvider', () => {
     const c = new MemoryCacheProvider();
     await c.set('k', makeEntry());
     const got = await c.get('k');
-    expect(got?.html).toBe('<html></html>');
+    expect(got?.head).toBe('<title>Test</title>');
+    expect(got?.markup).toBe('<div data-server-rendered="true" id="app">content</div>');
   });
 
   it('returns null once expired', async () => {

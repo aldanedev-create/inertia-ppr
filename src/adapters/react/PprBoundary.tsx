@@ -15,13 +15,18 @@ export function PprBoundary({ name, fallback, rescue, children }: PprBoundaryPro
   const { enabled, registerBoundary, unregisterBoundary, config } = useContext(PprContext);
   const names = Array.isArray(name) ? name : [name];
   const key = names[0] ?? '';
+  // Depend on the joined string — arrays from props are new refs every
+  // render, which caused the effect to loop (render -> effect -> setState ->
+  // render). A string is stable across renders when its contents match.
+  const namesKey = names.join(',');
 
   useEffect(() => {
     if (!enabled) return;
     names.forEach((n) => registerBoundary(n));
     return () => names.forEach((n) => unregisterBoundary(n));
+    // `names` is stable because namesKey has the same contents
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [name, enabled, registerBoundary, unregisterBoundary]);
+  }, [namesKey, enabled, registerBoundary, unregisterBoundary]);
 
   if (!enabled) {
     return <>{children}</>;

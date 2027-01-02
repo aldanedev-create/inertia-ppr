@@ -1,0 +1,116 @@
+{
+  "algorithm": "buildPprCacheKey",
+  "description": "Canonical PPR cache key format. All values escaped: | -> \\|, \\ -> \\\\. Path is URL path only — query string and hash excluded. Field order: ppr|variant|component|bv|loc|tenant|auth|path",
+  "cases": [
+    {
+      "name": "basic dashboard",
+      "input": {
+        "url": "/dashboard",
+        "component": "Dashboard",
+        "variant": "html",
+        "variation": { "buildVersion": "abc123", "locale": "en" }
+      },
+      "expected": "ppr|html|Dashboard|bv=abc123|loc=en|tenant=|auth=|path=/dashboard"
+    },
+    {
+      "name": "json variant differs from html",
+      "input": {
+        "url": "/dashboard",
+        "component": "Dashboard",
+        "variant": "json",
+        "variation": { "buildVersion": "abc123", "locale": "en" }
+      },
+      "expected": "ppr|json|Dashboard|bv=abc123|loc=en|tenant=|auth=|path=/dashboard"
+    },
+    {
+      "name": "query string excluded from path",
+      "input": {
+        "url": "/dashboard?foo=bar&baz=1",
+        "component": "Dashboard",
+        "variant": "html",
+        "variation": { "buildVersion": "abc123", "locale": "en" }
+      },
+      "expected": "ppr|html|Dashboard|bv=abc123|loc=en|tenant=|auth=|path=/dashboard"
+    },
+    {
+      "name": "hash excluded from path",
+      "input": {
+        "url": "/dashboard#section",
+        "component": "Dashboard",
+        "variant": "html",
+        "variation": { "buildVersion": "abc123", "locale": "en" }
+      },
+      "expected": "ppr|html|Dashboard|bv=abc123|loc=en|tenant=|auth=|path=/dashboard"
+    },
+    {
+      "name": "tenant specified",
+      "input": {
+        "url": "/dashboard",
+        "component": "Dashboard",
+        "variant": "html",
+        "variation": { "buildVersion": "abc123", "locale": "en", "tenant": "acme" }
+      },
+      "expected": "ppr|html|Dashboard|bv=abc123|loc=en|tenant=acme|auth=|path=/dashboard"
+    },
+    {
+      "name": "auth scope specified",
+      "input": {
+        "url": "/dashboard",
+        "component": "Dashboard",
+        "variant": "html",
+        "variation": { "buildVersion": "abc123", "locale": "en", "authScope": "user-42" }
+      },
+      "expected": "ppr|html|Dashboard|bv=abc123|loc=en|tenant=|auth=user-42|path=/dashboard"
+    },
+    {
+      "name": "all optional fields populated",
+      "input": {
+        "url": "/admin/users?page=2",
+        "component": "AdminUsers",
+        "variant": "html",
+        "variation": { "buildVersion": "v2", "locale": "fr", "tenant": "org-1", "authScope": "admin" }
+      },
+      "expected": "ppr|html|AdminUsers|bv=v2|loc=fr|tenant=org-1|auth=admin|path=/admin/users"
+    },
+    {
+      "name": "pipe in component is escaped",
+      "input": {
+        "url": "/",
+        "component": "A|B",
+        "variant": "html",
+        "variation": { "buildVersion": "v1", "locale": "en" }
+      },
+      "expected": "ppr|html|A\\|B|bv=v1|loc=en|tenant=|auth=|path=/"
+    },
+    {
+      "name": "backslash in component is escaped",
+      "input": {
+        "url": "/",
+        "component": "A\\B",
+        "variant": "html",
+        "variation": { "buildVersion": "v1", "locale": "en" }
+      },
+      "expected": "ppr|html|A\\\\B|bv=v1|loc=en|tenant=|auth=|path=/"
+    },
+    {
+      "name": "both backslash and pipe escaped (backslash first)",
+      "input": {
+        "url": "/",
+        "component": "A\\|B",
+        "variant": "html",
+        "variation": { "buildVersion": "v1", "locale": "en" }
+      },
+      "expected": "ppr|html|A\\\\\\|B|bv=v1|loc=en|tenant=|auth=|path=/"
+    },
+    {
+      "name": "unicode in component is preserved",
+      "input": {
+        "url": "/",
+        "component": "ダッシュボード",
+        "variant": "html",
+        "variation": { "buildVersion": "v1", "locale": "ja" }
+      },
+      "expected": "ppr|html|ダッシュボード|bv=v1|loc=ja|tenant=|auth=|path=/"
+    }
+  ]
+}

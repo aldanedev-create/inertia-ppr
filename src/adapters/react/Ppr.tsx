@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -32,24 +33,35 @@ export interface PprProps {
 
 export function Ppr({ enabled = true, config = {}, children }: PprProps) {
   const [boundaries, setBoundaries] = useState<Set<string>>(() => new Set());
+  const countsRef = useRef<Map<string, number>>(new Map());
   const resolvedConfig = useMemo(() => createPprConfig(config), [config]);
 
   const registerBoundary = useCallback((name: string) => {
-    setBoundaries((prev) => {
-      if (prev.has(name)) return prev;
-      const next = new Set(prev);
-      next.add(name);
-      return next;
-    });
+    const c = (countsRef.current.get(name) ?? 0) + 1;
+    countsRef.current.set(name, c);
+    if (c === 1) {
+      setBoundaries((prev) => {
+        if (prev.has(name)) return prev;
+        const next = new Set(prev);
+        next.add(name);
+        return next;
+      });
+    }
   }, []);
 
   const unregisterBoundary = useCallback((name: string) => {
-    setBoundaries((prev) => {
-      if (!prev.has(name)) return prev;
-      const next = new Set(prev);
-      next.delete(name);
-      return next;
-    });
+    const c = (countsRef.current.get(name) ?? 0) - 1;
+    if (c <= 0) {
+      countsRef.current.delete(name);
+      setBoundaries((prev) => {
+        if (!prev.has(name)) return prev;
+        const next = new Set(prev);
+        next.delete(name);
+        return next;
+      });
+    } else {
+      countsRef.current.set(name, c);
+    }
   }, []);
 
   const value = useMemo(
